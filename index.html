@@ -361,7 +361,113 @@
     .cart-checkout { justify-content: center; margin-top: 0; border: 0; cursor: pointer; }
     .scrim { position: fixed; inset: 0; z-index: 5; background: rgba(24,33,27,.38); opacity: 0; visibility: hidden; transition: .25s; }
     .scrim.show { opacity: 1; visibility: visible; }
+    .checkout-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(24,33,27,.48);
+      overflow-y: auto;
+    }
+    .checkout-panel.open { display: grid; }
+    .checkout-dialog {
+      width: min(860px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(0,0,0,.22);
+    }
+    .checkout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .checkout-head h2 { font-size: 25px; }
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, .75fr);
+    }
+    .checkout-form { padding: 26px 28px 30px; }
+    .checkout-section + .checkout-section { margin-top: 25px; }
+    .checkout-section h3 { margin: 0 0 14px; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 13px; color: var(--muted); }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      outline: 0;
+      background: rgba(255,255,255,.45);
+      color: var(--ink);
+    }
+    .form-field textarea { min-height: 78px; resize: vertical; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--ink);
+    }
+    .payment-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .payment-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-height: 68px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .payment-option:has(input:checked) { border-color: var(--ink); background: rgba(38,61,50,.05); }
+    .payment-option input { accent-color: var(--ink); }
+    .payment-option strong { display: block; font-size: 14px; }
+    .payment-option span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .card-fields { display: none; margin-top: 12px; }
+    .card-fields.show { display: block; }
+    .checkout-summary {
+      padding: 26px 24px;
+      background: #eee9de;
+      border-right: 1px solid var(--line);
+    }
+    .checkout-summary h3 { margin: 0 0 17px; font-size: 16px; }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .summary-item strong { white-space: nowrap; font: 13px "DM Sans", sans-serif; }
+    .summary-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; }
+    .summary-row.delivery { color: var(--muted); }
+    .summary-row.total { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 17px; }
+    .place-order { justify-content: center; width: 100%; margin-top: 20px; border: 0; cursor: pointer; }
+    .place-order:disabled { opacity: .55; cursor: not-allowed; }
+    .order-success { display: none; min-height: 430px; place-items: center; padding: 50px 24px; text-align: center; }
+    .order-success.show { display: grid; }
+    .order-success-inner { max-width: 470px; }
+    .success-icon {
+      display: grid;
+      place-items: center;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-size: 30px;
+    }
+    .order-success h2 { margin: 0 0 12px; }
+    .order-success p { margin: 0; color: var(--muted); line-height: 1.9; }
+    .order-success .primary-link { margin: 24px auto 0; border: 0; cursor: pointer; }
     @media (max-width: 800px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .checkout-summary { border-top: 1px solid var(--line); border-right: 0; }
       .site-header { padding: 15px 22px; }
       .nav-links { gap: 16px; font-size: 14px; }
       .hero { min-height: 530px; }
@@ -435,6 +541,12 @@
       .newsletter-form { width: 100%; }
       footer { flex-wrap: wrap; padding: 22px 24px; }
       .socials { order: 3; width: 100%; }
+      .checkout-panel { align-items: start; padding: 0; }
+      .checkout-dialog { width: 100%; min-height: 100%; max-height: none; }
+      .checkout-head { padding: 18px 20px; }
+      .checkout-form { padding: 22px 20px 26px; }
+      .checkout-summary { padding: 22px 20px 28px; }
+      .form-grid, .payment-options { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -705,6 +817,101 @@
     <div class="cart-total"><span>الإجمالي</span><strong id="cartTotal">٠ ج.م</strong></div>
     <button class="primary-link cart-checkout" id="checkoutButton">كمّل طلبك <span>←</span></button>
   </aside>
+  <div class="checkout-panel" id="checkoutPanel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" aria-hidden="true">
+    <div class="checkout-dialog">
+      <div id="checkoutContent">
+        <div class="checkout-head">
+          <h2 id="checkoutTitle">إتمام الطلب والدفع</h2>
+          <button class="icon-button" id="closeCheckout" type="button" aria-label="إغلاق الدفع">×</button>
+        </div>
+        <div class="checkout-layout">
+          <form class="checkout-form" id="checkoutForm">
+            <section class="checkout-section">
+              <h3>بيانات التوصيل</h3>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="customerName">الاسم الكامل</label>
+                  <input id="customerName" name="name" autocomplete="name" required>
+                </div>
+                <div class="form-field">
+                  <label for="customerPhone">رقم الموبايل</label>
+                  <input id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX" required>
+                </div>
+                <div class="form-field full">
+                  <label for="customerAddress">العنوان بالتفصيل</label>
+                  <textarea id="customerAddress" name="address" autocomplete="street-address" required></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="customerCity">المحافظة</label>
+                  <select id="customerCity" name="city" required>
+                    <option value="">اختاري المحافظة</option>
+                    <option>القاهرة</option>
+                    <option>الجيزة</option>
+                    <option>الإسكندرية</option>
+                    <option>الدقهلية</option>
+                    <option>الشرقية</option>
+                    <option>الغربية</option>
+                    <option>المنوفية</option>
+                    <option>القليوبية</option>
+                    <option>البحيرة</option>
+                    <option>محافظة أخرى</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="customerNotes">ملاحظات (اختياري)</label>
+                  <input id="customerNotes" name="notes" placeholder="مثال: اتصل قبل الوصول">
+                </div>
+              </div>
+            </section>
+            <section class="checkout-section">
+              <h3>طريقة الدفع</h3>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="cash" checked>
+                  <span><strong>الدفع عند الاستلام</strong><span>ادفع نقدًا بعد وصول الطلب</span></span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="card">
+                  <span><strong>بطاقة دفع</strong><span>فيزا أو بطاقة بنكية</span></span>
+                </label>
+              </div>
+              <div class="card-fields" id="cardFields">
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="cardNumber">رقم البطاقة</label>
+                    <input id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="cc-number" maxlength="19" pattern="[0-9 ]{12,19}" placeholder="0000 0000 0000 0000">
+                  </div>
+                  <div class="form-field">
+                    <label for="cardExpiry">تاريخ الانتهاء</label>
+                    <input id="cardExpiry" name="cardExpiry" inputmode="numeric" autocomplete="cc-exp" maxlength="5" pattern="(0[1-9]|1[0-2])\/[0-9]{2}" placeholder="MM/YY">
+                  </div>
+                  <div class="form-field">
+                    <label for="cardCvc">رمز الأمان CVC</label>
+                    <input id="cardCvc" name="cardCvc" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" pattern="[0-9]{3,4}" placeholder="CVC">
+                  </div>
+                </div>
+              </div>
+            </section>
+          </form>
+          <aside class="checkout-summary" aria-label="ملخص الطلب">
+            <h3>ملخص طلبك</h3>
+            <div id="checkoutItems"></div>
+            <div class="summary-row delivery"><span>التوصيل</span><strong id="deliveryCost">مجاني</strong></div>
+            <div class="summary-row total"><span>الإجمالي</span><strong id="checkoutTotal">٠ ج.م</strong></div>
+            <button class="primary-link place-order" id="placeOrderButton" type="submit" form="checkoutForm">تأكيد الطلب والدفع <span>←</span></button>
+          </aside>
+        </div>
+      </div>
+      <div class="order-success" id="orderSuccess" role="status" aria-live="polite">
+        <div class="order-success-inner">
+          <div class="success-icon">✓</div>
+          <h2>تم تأكيد طلبك</h2>
+          <p id="orderSuccessText">شكرًا لك، هنوصل لك قريبًا ونبلغك بحالة الطلب.</p>
+          <button class="primary-link" id="continueShopping" type="button">العودة للتسوق <span>←</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1053,6 +1260,80 @@
     scrim.addEventListener("click", () => setCartOpen(false));
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") setCartOpen(false);
+      if (event.key === "Escape" && checkoutPanel.classList.contains("open")) closeCheckout();
+    });
+
+    const checkoutPanel = document.getElementById("checkoutPanel");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const cardFields = document.getElementById("cardFields");
+    const checkoutItems = document.getElementById("checkoutItems");
+    const checkoutTotal = document.getElementById("checkoutTotal");
+    const deliveryCost = document.getElementById("deliveryCost");
+
+    function openCheckout() {
+      if (!cart.size) {
+        showToast("ضيف منتجات لسلتك الأول.");
+        return;
+      }
+      document.getElementById("checkoutContent").hidden = false;
+      document.getElementById("orderSuccess").classList.remove("show");
+      checkoutForm.reset();
+      cardFields.classList.remove("show");
+      cardFields.querySelectorAll("input").forEach((input) => { input.required = false; });
+
+      const entries = Array.from(cart.values());
+      const subtotal = entries.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const shipping = subtotal >= 1500 ? 0 : 70;
+      checkoutItems.replaceChildren();
+      entries.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "summary-item";
+        const name = document.createElement("span");
+        name.textContent = `${item.name} × ${new Intl.NumberFormat("ar-EG").format(item.quantity)}`;
+        const price = document.createElement("strong");
+        price.textContent = formatPrice(item.price * item.quantity);
+        row.append(name, price);
+        checkoutItems.append(row);
+      });
+      deliveryCost.textContent = shipping === 0 ? "مجاني" : formatPrice(shipping);
+      checkoutTotal.textContent = formatPrice(subtotal + shipping);
+      setCartOpen(false);
+      checkoutPanel.classList.add("open");
+      checkoutPanel.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCheckout() {
+      checkoutPanel.classList.remove("open");
+      checkoutPanel.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll('input[name="payment"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const isCard = radio.value === "card" && radio.checked;
+        cardFields.classList.toggle("show", isCard);
+        cardFields.querySelectorAll("input").forEach((input) => {
+          input.required = isCard;
+        });
+      });
+    });
+
+    document.getElementById("cardNumber").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+    });
+    document.getElementById("cardExpiry").addEventListener("input", (event) => {
+      const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+      event.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    });
+
+    document.getElementById("closeCheckout").addEventListener("click", closeCheckout);
+    checkoutPanel.addEventListener("click", (event) => {
+      if (event.target === checkoutPanel) closeCheckout();
+    });
+    document.getElementById("continueShopping").addEventListener("click", () => {
+      closeCheckout();
+      document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
     });
 
     document.getElementById("menuToggle").addEventListener("click", (event) => {
@@ -1076,9 +1357,27 @@
       showToast("شكرًا! بقيت من أصحاب ember & oud.");
       event.currentTarget.reset();
     });
-    document.getElementById("checkoutButton").addEventListener("click", () => {
-      if (cart.size) showToast("قريبًا هتقدر تكمل طلبك من هنا.");
-      else showToast("ضيف منتجات لسلتك الأول.");
+    document.getElementById("checkoutButton").addEventListener("click", openCheckout);
+    checkoutForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!checkoutForm.reportValidity()) return;
+
+      const payment = checkoutForm.elements.payment.value;
+      const orderNumber = `EO-${Date.now().toString().slice(-6)}`;
+      const customerName = checkoutForm.elements.name.value.trim();
+
+      cardFields.querySelectorAll("input").forEach((input) => { input.value = ""; });
+      cart.clear();
+      renderCart();
+
+      document.getElementById("checkoutContent").hidden = true;
+      const success = document.getElementById("orderSuccess");
+      document.getElementById("orderSuccessText").textContent =
+        `شكرًا يا ${customerName}. رقم طلبك ${orderNumber}. ` +
+        (payment === "cash"
+          ? "الدفع عند الاستلام وهتوصلك رسالة بتأكيد التوصيل."
+          : "تم تسجيل طلبك للدفع بالبطاقة، وسيتم تأكيد عملية الدفع قبل الشحن.");
+      success.classList.add("show");
     });
     syncProductRoute();
     renderCart();
